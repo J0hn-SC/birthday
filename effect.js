@@ -169,29 +169,26 @@ $('document').ready(function(){
 		$('.cake').fadeOut('fast').promise().done(function(){
 			$('.message').fadeIn('slow');
 		});
-		
-		var i;
 
-		function msgLoop (i) {
-			$("p:nth-child("+i+")").fadeOut('slow').delay(800).promise().done(function(){
-			i=i+1;
-			$("p:nth-child("+i+")").fadeIn('slow').delay(1000);
-			if(i==50){
-				$("p:nth-child(49)").fadeOut('slow').promise().done(function () {
+		function msgLoop(i, total) {
+			let $p = $("p").eq(i);
+
+			// Determinar duración según si es el especial (#phrase)
+			let delayTime = $p.attr("id") === "phrase" ? 8000 : 1000; // 4 seg si es #phrase, 1 seg los demás
+
+			$p.fadeIn('slow').delay(delayTime).fadeOut('slow').promise().done(function(){
+				i++;
+				if(i < total){
+					msgLoop(i, total);
+				} else {
+					// cuando terminan todos los <p>, reaparece el cake
 					$('.cake').fadeIn('fast');
-				});
-				
-			}
-			else{
-				msgLoop(i);
-			}			
-
-		});
-			// body...
+				}
+			});
 		}
-		
-		msgLoop(0);
-		
+
+		var total = $("p").length;
+		msgLoop(0, total);
 	});
 });
 
